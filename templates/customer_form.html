@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% set is_edit = customer is not none %}
+{% block title %}{{ '编辑客户' if is_edit else '新增客户' }} · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading-compact">
+    <div>
+        <p class="eyebrow">{{ 'EDIT CUSTOMER' if is_edit else 'NEW CUSTOMER' }}</p>
+        <h1>{{ '编辑客户' if is_edit else '新增客户' }}</h1>
+        <p>{{ '更新客户的联系信息与业务类型。' if is_edit else '录入基础客户资料，姓名为必填项。' }}</p>
+    </div>
+</section>
+
+<section class="form-card card">
+    <form method="post" novalidate>
+        <div class="form-grid">
+            <div class="form-group form-group-full">
+                <label for="name">姓名 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                    class="form-control"
+                    id="name"
+                    name="name"
+                    type="text"
+                    maxlength="100"
+                    value="{{ form_data.get('name', customer.name if customer else '') }}"
+                    required
+                    autofocus
+                >
+            </div>
+            <div class="form-group">
+                <label for="phone">电话</label>
+                <input
+                    class="form-control"
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    maxlength="30"
+                    value="{{ form_data.get('phone', customer.phone if customer else '') }}"
+                >
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <input
+                    class="form-control"
+                    id="email"
+                    name="email"
+                    type="email"
+                    maxlength="120"
+                    value="{{ form_data.get('email', customer.email if customer else '') }}"
+                >
+            </div>
+            <div class="form-group form-group-full">
+                <label for="address">地址</label>
+                <textarea class="form-control" id="address" name="address" rows="3" maxlength="255">{{ form_data.get('address', customer.address if customer else '') }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="customer_type">客户类型</label>
+                {% set selected_type = form_data.get('customer_type', customer.customer_type if customer else 'B2C') %}
+                <select class="form-control" id="customer_type" name="customer_type">
+                    <option value="B2C"{% if selected_type == 'B2C' %} selected{% endif %}>B2C</option>
+                    <option value="B2B"{% if selected_type == 'B2B' %} selected{% endif %}>B2B</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">{{ '保存修改' if is_edit else '新增客户' }}</button>
+            <a class="button button-secondary" href="{{ url_for('customer.list_customers') }}">取消</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

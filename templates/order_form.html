@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% set is_edit = order is not none %}
+{% block title %}{{ '编辑订单' if is_edit else '新增订单' }} · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading-compact">
+    <div>
+        <p class="eyebrow">{{ 'EDIT ORDER' if is_edit else 'NEW ORDER' }}</p>
+        <h1>{{ '编辑订单' if is_edit else '新增订单' }}</h1>
+        <p>按照业务流程依次填写订单、收发件人与费用信息。</p>
+    </div>
+</section>
+
+{% macro field_value(name, fallback='') -%}
+{{ form_data.get(name, fallback) }}
+{%- endmacro %}
+
+<form class="order-form" method="post" novalidate>
+    <section class="form-section" aria-labelledby="basic-section-title">
+        <header class="form-section-header">
+            <span class="section-index" aria-hidden="true">01</span>
+            <div>
+                <h2 id="basic-section-title">基本信息</h2>
+                <p>绑定客户并填写订单识别信息。</p>
+            </div>
+        </header>
+        <div class="form-section-body form-grid">
+            <div class="form-group form-group-full">
+                <label for="customer_id">客户 <span class="required-mark" aria-hidden="true">*</span></label>
+                {% set selected_customer_id = form_data.get('customer_id', order.customer_id if order else '') %}
+                <select class="form-control" id="customer_id" name="customer_id" required{% if not customers %} disabled{% endif %}>
+                    <option value="">请选择客户</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}"{% if selected_customer_id|string == customer.id|string %} selected{% endif %}>{{ customer.name }} · {{ customer.customer_type }}</option>
+                    {% endfor %}
+                </select>
+                {% if not customers %}
+                <p class="form-hint form-hint-warning">暂无可选客户，请先<a href="{{ url_for('customer.add_customer') }}">新增客户</a>。</p>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="tracking_number">运单号 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="form-control" id="tracking_number" name="tracking_number" type="text" maxlength="100" value="{{ field_value('tracking_number', order.tracking_number if order else '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="courier_company">快递公司 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="form-control" id="courier_company" name="courier_company" type="text" maxlength="100" value="{{ field_value('courier_company', order.courier_company if order else '') }}" required>
+            </div>
+        </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="parties-section-title">
+        <header class="form-section-header">
+            <span class="section-index" aria-hidden="true">02</span>
+            <div>
+                <h2 id="parties-section-title">收发件人信息</h2>
+                <p>完整联系方式有助于减少跨境派送异常。</p>
+            </div>
+        </header>
+        <div class="form-section-body party-grid">
+            <fieldset class="party-panel">
+                <legend>发件人</legend>
+                <div class="form-group">
+                    <label for="sender_name">姓名 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="sender_name" name="sender_name" type="text" maxlength="100" value="{{ field_value('sender_name', order.sender_name if order else '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="sender_phone">电话 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="sender_phone" name="sender_phone" type="tel" maxlength="30" value="{{ field_value('sender_phone', order.sender_phone if order else '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="sender_address">地址 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <textarea class="form-control" id="sender_address" name="sender_address" rows="3" maxlength="255" required>{{ field_value('sender_address', order.sender_address if order else '') }}</textarea>
+                </div>
+            </fieldset>
+            <fieldset class="party-panel">
+                <legend>收件人</legend>
+                <div class="form-group">
+                    <label for="receiver_name">姓名 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="receiver_name" name="receiver_name" type="text" maxlength="100" value="{{ field_value('receiver_name', order.receiver_name if order else '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiver_phone">电话 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <input class="form-control" id="receiver_phone" name="receiver_phone" type="tel" maxlength="30" value="{{ field_value('receiver_phone', order.receiver_phone if order else '') }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiver_address">地址 <span class="required-mark" aria-hidden="true">*</span></label>
+                    <textarea class="form-control" id="receiver_address" name="receiver_address" rows="3" maxlength="255" required>{{ field_value('receiver_address', order.receiver_address if order else '') }}</textarea>
+                </div>
+            </fieldset>
+        </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="cargo-section-title">
+        <header class="form-section-header">
+            <span class="section-index" aria-hidden="true">03</span>
+            <div>
+                <h2 id="cargo-section-title">货物与费用</h2>
+                <p>录入货物参数、报价成本与当前业务状态。</p>
+            </div>
+        </header>
+        <div class="form-section-body form-grid">
+            <div class="form-group form-group-full">
+                <label for="goods_description">货物描述</label>
+                <textarea class="form-control" id="goods_description" name="goods_description" rows="3">{{ field_value('goods_description', order.goods_description if order and order.goods_description else '') }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="weight">重量（kg）</label>
+                <input class="form-control" id="weight" name="weight" type="number" min="0" step="0.001" value="{{ field_value('weight', order.weight if order and order.weight is not none else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="volume">体积（m³）</label>
+                <input class="form-control" id="volume" name="volume" type="number" min="0" step="0.001" value="{{ field_value('volume', order.volume if order and order.volume is not none else '') }}">
+            </div>
+            <div class="form-group">
+                <label for="service_fee">服务费</label>
+                <input class="form-control" id="service_fee" name="service_fee" type="number" min="0" step="0.01" value="{{ field_value('service_fee', order.service_fee if order else '0.00') }}">
+            </div>
+            <div class="form-group">
+                <label for="cost_amount">成本</label>
+                <input class="form-control" id="cost_amount" name="cost_amount" type="number" min="0" step="0.01" value="{{ field_value('cost_amount', order.cost_amount if order else '0.00') }}">
+            </div>
+            <div class="profit-preview form-group-full" aria-live="polite">
+                <span>预计利润</span>
+                <output id="estimated-profit" for="service_fee cost_amount">{{ '%.2f'|format(order.profit) if order else '0.00' }}</output>
+                <small>最终利润将由系统在提交时重新计算</small>
+            </div>
+            <div class="form-group">
+                <label for="payment_status">付款状态</label>
+                {% set selected_payment = form_data.get('payment_status', order.payment_status if order else 'unpaid') %}
+                <select class="form-control" id="payment_status" name="payment_status">
+                    <option value="unpaid"{% if selected_payment == 'unpaid' %} selected{% endif %}>未付款</option>
+                    <option value="partial"{% if selected_payment == 'partial' %} selected{% endif %}>部分付款</option>
+                    <option value="paid"{% if selected_payment == 'paid' %} selected{% endif %}>已付款</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="order_status">订单状态</label>
+                {% set selected_order_status = form_data.get('order_status', order.order_status if order else 'pending') %}
+                <select class="form-control" id="order_status" name="order_status">
+                    <option value="pending"{% if selected_order_status == 'pending' %} selected{% endif %}>待发货</option>
+                    <option value="shipping"{% if selected_order_status == 'shipping' %} selected{% endif %}>运输中</option>
+                    <option value="delivered"{% if selected_order_status == 'delivered' %} selected{% endif %}>已送达</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <div class="order-form-actions">
+        <button type="submit"{% if not customers %} disabled{% endif %}>{{ '保存修改' if is_edit else '新增订单' }}</button>
+        <a class="button button-secondary" href="{{ url_for('order.list_orders') }}">取消</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/order-form.js') }}" defer></script>
+{% endblock %}

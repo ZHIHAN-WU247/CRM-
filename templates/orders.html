@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}订单管理 · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">ORDER CONTROL</p>
+        <h1>订单管理</h1>
+        <p>集中查看物流进度、付款状态与每票订单利润。</p>
+    </div>
+    <a class="button" href="{{ url_for('order.add_order') }}">新增订单</a>
+</section>
+
+<section class="management-card card">
+    <form class="filter-form" method="get" action="{{ url_for('order.list_orders') }}">
+        <div class="filter-field">
+            <label for="payment-status-filter">付款状态</label>
+            <select class="form-control" id="payment-status-filter" name="payment_status">
+                <option value="">全部付款状态</option>
+                <option value="unpaid"{% if payment_status == 'unpaid' %} selected{% endif %}>未付款</option>
+                <option value="partial"{% if payment_status == 'partial' %} selected{% endif %}>部分付款</option>
+                <option value="paid"{% if payment_status == 'paid' %} selected{% endif %}>已付款</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="order-status-filter">订单状态</label>
+            <select class="form-control" id="order-status-filter" name="order_status">
+                <option value="">全部订单状态</option>
+                <option value="pending"{% if order_status == 'pending' %} selected{% endif %}>待发货</option>
+                <option value="shipping"{% if order_status == 'shipping' %} selected{% endif %}>运输中</option>
+                <option value="delivered"{% if order_status == 'delivered' %} selected{% endif %}>已送达</option>
+            </select>
+        </div>
+        <button type="submit">筛选</button>
+        {% if payment_status or order_status %}
+        <a class="button button-secondary" href="{{ url_for('order.list_orders') }}">清除</a>
+        {% endif %}
+    </form>
+
+    {% if orders %}
+    <div class="table-wrapper">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th scope="col">运单号</th>
+                    <th scope="col">客户名称</th>
+                    <th scope="col">快递公司</th>
+                    <th scope="col">服务费</th>
+                    <th scope="col">成本</th>
+                    <th scope="col">利润</th>
+                    <th scope="col">付款状态</th>
+                    <th scope="col">订单状态</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="tracking-number">{{ order.tracking_number }}</td>
+                    <td>{{ order.customer.name }}</td>
+                    <td>{{ order.courier_company }}</td>
+                    <td class="money-cell">{{ '%.2f'|format(order.service_fee) }}</td>
+                    <td class="money-cell">{{ '%.2f'|format(order.cost_amount) }}</td>
+                    <td class="money-cell {{ 'profit-negative' if order.profit < 0 else 'profit-positive' }}">{{ '%.2f'|format(order.profit) }}</td>
+                    <td>
+                        {% if order.payment_status == 'paid' %}
+                        <span class="badge badge-success">已付款</span>
+                        {% elif order.payment_status == 'partial' %}
+                        <span class="badge badge-warning">部分付款</span>
+                        {% else %}
+                        <span class="badge badge-danger">未付款</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.order_status == 'delivered' %}
+                        <span class="badge badge-success">已送达</span>
+                        {% elif order.order_status == 'shipping' %}
+                        <span class="badge badge-info">运输中</span>
+                        {% else %}
+                        <span class="badge badge-warning">待发货</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="text-link" href="{{ url_for('order.edit_order', id=order.id) }}">编辑</a>
+                            <form method="post" action="{{ url_for('order.delete_order', id=order.id) }}" data-confirm="确定要删除该订单吗？">
+                                <button class="text-button text-button-danger" type="submit">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-mark" aria-hidden="true">单</span>
+        <h2>暂无订单数据</h2>
+        <p>{% if payment_status or order_status %}当前筛选条件下没有订单，请调整状态后重试。{% else %}新增第一票订单后，物流与利润状态将在这里集中展示。{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

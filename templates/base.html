@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="跨境快递订单、客户与财务信息管理平台">
+    <title>{% block title %}跨境快递订单管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a class="brand" href="{{ url_for('index') }}" aria-label="跨境快递订单管理系统首页">
+                <span class="brand-mark" aria-hidden="true">跨</span>
+                <span class="brand-name">跨境快递管理</span>
+            </a>
+            <nav class="main-nav" aria-label="主导航">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('order.list_orders') }}">订单管理</a>
+                <a href="{{ url_for('customer.list_customers') }}">客户管理</a>
+                <a href="/finance">财务统计</a>
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container" aria-live="polite" aria-atomic="true">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert" data-alert>
+                <span>{{ message }}</span>
+                <button class="alert-close" type="button" aria-label="关闭提示" data-alert-close>&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 跨境快递订单管理系统 · 版权所有</p>
+    </footer>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

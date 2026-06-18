@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}首页 · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="welcome-card card" aria-labelledby="welcome-title">
+    <div class="welcome-accent" aria-hidden="true"></div>
+    <div class="welcome-content">
+        <p class="eyebrow">EXPRESS OPERATIONS</p>
+        <h1 id="welcome-title">欢迎使用跨境快递订单管理系统</h1>
+        <p class="welcome-description">
+            集中管理跨境快递订单、客户资料与财务收支，让日常业务状态清晰可见、快速可查。
+        </p>
+        <a class="button" href="/orders">进入订单管理</a>
+    </div>
+</section>
+{% endblock %}

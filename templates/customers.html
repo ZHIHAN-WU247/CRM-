@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}客户管理 · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">CUSTOMER DIRECTORY</p>
+        <h1>客户管理</h1>
+        <p>维护客户联系方式与业务类型，为订单录入提供准确资料。</p>
+    </div>
+    <a class="button" href="{{ url_for('customer.add_customer') }}">新增客户</a>
+</section>
+
+<section class="management-card card">
+    <form class="search-form" method="get" action="{{ url_for('customer.list_customers') }}" role="search">
+        <label class="visually-hidden" for="customer-search">按客户姓名搜索</label>
+        <input
+            class="form-control search-input"
+            id="customer-search"
+            name="search"
+            type="search"
+            value="{{ search }}"
+            placeholder="输入客户姓名"
+        >
+        <button type="submit">搜索</button>
+        {% if search %}
+        <a class="button button-secondary" href="{{ url_for('customer.list_customers') }}">清除</a>
+        {% endif %}
+    </form>
+
+    {% if customers %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">姓名</th>
+                    <th scope="col">电话</th>
+                    <th scope="col">邮箱</th>
+                    <th scope="col">地址</th>
+                    <th scope="col">客户类型</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td class="customer-name">{{ customer.name }}</td>
+                    <td>{{ customer.phone or '—' }}</td>
+                    <td>{{ customer.email or '—' }}</td>
+                    <td>{{ customer.address or '—' }}</td>
+                    <td><span class="type-badge">{{ customer.customer_type }}</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="text-link" href="{{ url_for('customer.edit_customer', id=customer.id) }}">编辑</a>
+                            <form
+                                method="post"
+                                action="{{ url_for('customer.delete_customer', id=customer.id) }}"
+                                data-confirm="确定要删除该客户吗？"
+                            >
+                                <button class="text-button text-button-danger" type="submit">删除</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-mark" aria-hidden="true">客</span>
+        <h2>暂无客户数据</h2>
+        <p>{% if search %}没有找到匹配“{{ search }}”的客户，请尝试其他关键词。{% else %}从新增第一位客户开始建立客户名录。{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

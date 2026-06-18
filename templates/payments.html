@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}待收款/未结清订单 · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">PAYMENT REVIEW</p>
+        <h1>待收款/未结清订单</h1>
+        <p>集中追踪未付款与部分付款订单，确认到账后及时更新状态。</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('finance.dashboard') }}">返回财务统计</a>
+</section>
+
+<section class="management-card card">
+    {% if orders %}
+    <div class="table-wrapper">
+        <table class="payments-table">
+            <thead>
+                <tr>
+                    <th scope="col">运单号</th>
+                    <th scope="col">客户名称</th>
+                    <th scope="col">应收总额</th>
+                    <th scope="col">已付状态</th>
+                    <th scope="col">欠款金额</th>
+                    <th scope="col">创建时间</th>
+                    <th scope="col">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="tracking-number">{{ order.tracking_number }}</td>
+                    <td>{{ order.customer.name }}</td>
+                    <td class="money-cell">{{ '%.2f'|format(order.service_fee) }}</td>
+                    <td>
+                        {% if order.payment_status == 'partial' %}
+                        <span class="badge badge-warning">部分付款</span>
+                        {% else %}
+                        <span class="badge badge-danger">未付款</span>
+                        {% endif %}
+                    </td>
+                    <td class="money-cell">
+                        {% if order.payment_status == 'partial' %}
+                        <span class="outstanding-review">待核对<small>部分已付</small></span>
+                        {% else %}
+                        {{ '%.2f'|format(order.service_fee) }}
+                        {% endif %}
+                    </td>
+                    <td class="date-cell">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('finance.mark_paid', id=order.id) }}" data-confirm="确定已收到该笔款项？">
+                            <button class="button-small" type="submit">标记为已付清</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-mark" aria-hidden="true">款</span>
+        <h2>暂无待收款订单</h2>
+        <p>所有订单均已结清，新的未付款或部分付款订单会出现在这里。</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}财务统计 · 跨境快递订单管理系统{% endblock %}
+
+{% block content %}
+<section class="page-heading finance-heading">
+    <div>
+        <p class="eyebrow">FINANCIAL OVERVIEW</p>
+        <h1>财务统计</h1>
+        <p>按月汇总订单收入、成本与利润，快速掌握经营表现。</p>
+    </div>
+    <a class="button" href="{{ url_for('finance.payments') }}">收付款检查</a>
+</section>
+
+<form class="month-picker card" method="get" action="{{ url_for('finance.dashboard') }}">
+    <div class="filter-field">
+        <label for="finance-period">统计月份</label>
+        <input class="form-control" id="finance-period" name="period" type="month" value="{{ selected_period }}" required>
+    </div>
+    <button type="submit">查看数据</button>
+</form>
+
+<section class="stat-grid" aria-label="月度财务指标">
+    <article class="stat-card stat-card-orders" data-stat="order-count" data-value="{{ stats.order_count }}">
+        <span class="stat-label">总订单数</span>
+        <strong class="stat-value">{{ stats.order_count }}</strong>
+        <span class="stat-unit">票订单</span>
+    </article>
+    <article class="stat-card stat-card-income" data-stat="total-income" data-value="{{ '%.2f'|format(stats.total_income) }}">
+        <span class="stat-label">总收入</span>
+        <strong class="stat-value"><small>¥</small>{{ '%.2f'|format(stats.total_income) }}</strong>
+        <span class="stat-unit">服务费合计</span>
+    </article>
+    <article class="stat-card stat-card-cost" data-stat="total-cost" data-value="{{ '%.2f'|format(stats.total_cost) }}">
+        <span class="stat-label">总成本</span>
+        <strong class="stat-value"><small>¥</small>{{ '%.2f'|format(stats.total_cost) }}</strong>
+        <span class="stat-unit">成本合计</span>
+    </article>
+    <article class="stat-card stat-card-profit" data-stat="total-profit" data-value="{{ '%.2f'|format(stats.total_profit) }}">
+        <span class="stat-label">总利润</span>
+        <strong class="stat-value"><small>¥</small>{{ '%.2f'|format(stats.total_profit) }}</strong>
+        <span class="stat-unit">收入减去成本</span>
+    </article>
+</section>
+
+<section class="finance-note">
+    <span aria-hidden="true">i</span>
+    <p>当前数据按订单创建时间统计，利润采用订单保存时由系统计算的金额。</p>
+</section>
+{% endblock %}
